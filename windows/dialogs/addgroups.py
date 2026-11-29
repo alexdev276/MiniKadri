@@ -55,6 +55,7 @@ def open_directory_groups(obj):
         name = name.strip()
         if ok and name:
             save_change("INSERT INTO position_groups (name) VALUES (?)", (name,))
+        reload_tree()
 
     def copy_group():
         index = selected_group()
@@ -77,6 +78,7 @@ def open_directory_groups(obj):
                 "UPDATE position_groups SET name = ? WHERE id = ?",
                 (name, group_id),
             )
+        reload_tree()
 
     def delete_group():
         index = selected_group()
@@ -91,6 +93,7 @@ def open_directory_groups(obj):
         if answer == QMessageBox.StandardButton.Yes:
             group_id = index.data(Qt.ItemDataRole.UserRole)
             save_change("DELETE FROM position_groups WHERE id = ?", (group_id,))
+        reload_tree()
 
     ui_groups.addButton.clicked.connect(lambda: add_group())
     ui_groups.copyButton.clicked.connect(copy_group)
