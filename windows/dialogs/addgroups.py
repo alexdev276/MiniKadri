@@ -86,6 +86,7 @@ def open_directory_groups(obj):
         if index is None:
             return
 
+        tree_model = QStandardItemModel(tree)
         if tree_model.hasChildren(index):
             QMessageBox.information(dialog, "Удаление", "В группе ещё есть должности.")
             return
