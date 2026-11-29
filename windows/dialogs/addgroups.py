@@ -1,5 +1,5 @@
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QStandardItemModel, QStandardItem
+from PySide6.QtGui import QStandardItemModel, QStandardItem, QShortcut, QKeySequence
 from PySide6.QtWidgets import QDialog, QMessageBox, QInputDialog
 
 import ui_directorygroups
@@ -97,10 +97,32 @@ def open_directory_groups(obj):
             save_change("DELETE FROM position_groups WHERE id = ?", (group_id,))
         reload_tree()
 
-    ui_groups.addButton.clicked.connect(lambda: add_group())
+    def add_item():
+        if not tree.selectionModel().hasSelection():
+            add_group()
+            return
+
+        index = tree.currentIndex()
+        group_id = index.data(Qt.ItemDataRole.UserRole)
+
+        name, ok = QInputDialog.getText(
+            dialog, "Новая должность", "Название должности"
+        )
+        name = name.strip()
+        if ok and name:
+            save_change(
+                "INSERT INTO positions (group_id, name) VALUES (?, ?)",
+                (group_id, name),
+            )
+
+    ui_groups.addButton.clicked.connect(lambda: add_item())
     ui_groups.copyButton.clicked.connect(copy_group)
     ui_groups.changebutton.clicked.connect(change_group)
     ui_groups.delButton.clicked.connect(delete_group)
+
+    clear_selection = QShortcut(QKeySequence("Esc"), tree)
+    clear_selection.setContext(Qt.ShortcutContext.WidgetShortcut)
+    clear_selection.activated.connect(tree.clearSelection)
 
     ui_groups.quitButton.clicked.connect(dialog.reject)
     dialog.exec()
