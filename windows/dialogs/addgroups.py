@@ -14,10 +14,11 @@ def open_directory_groups(obj):
     dialog.setWindowTitle("Справочник групп")
 
     tree = ui_groups.treeView
-    tree_model = QStandardItemModel(tree)
-    tree_model.setHorizontalHeaderLabels(["Группы и должности"])
+
 
     def reload_tree():
+        tree_model = QStandardItemModel(tree)
+        tree_model.setHorizontalHeaderLabels(["Группы и должности"])
         groups = {}
         with get_connection() as conn:
             with conn.cursor() as cursor:
