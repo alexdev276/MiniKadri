@@ -114,6 +114,7 @@ def open_directory_groups(obj):
                 "INSERT INTO positions (group_id, name) VALUES (?, ?)",
                 (group_id, name),
             )
+        reload_tree()
 
     ui_groups.addButton.clicked.connect(lambda: add_item())
     ui_groups.copyButton.clicked.connect(copy_group)
