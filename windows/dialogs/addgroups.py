@@ -13,7 +13,7 @@ def open_directory_groups(obj):
     ui_groups.setupUi(dialog)
     dialog.setWindowTitle("Справочник групп")
 
-    tree = ui_directorygroups.treeView
+    tree = ui_groups.treeView
     tree_model = QStandardItemModel(tree)
     tree_model.setHorizontalHeaderLabels(["Группы и должности"])
     groups = {}
