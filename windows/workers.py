@@ -3,6 +3,8 @@ from ui_workers import Ui_WorkersWindow
 from PySide6.QtWidgets import QMdiSubWindow, QWidget
 from PySide6.QtCore import Qt
 from database import get_connection
+from PySide6.QtWidgets import QDialog
+from ui_directorygroups import Ui_Form as Ui_DirectoryGroups
 
 def open_workers(obj):
     if "WorkersWindow" in obj.ui.mdiArea.subWindowList():
@@ -81,7 +83,16 @@ def open_workers(obj):
     ui_workers.close.clicked.connect(sub_window.close)
     ui_workers.showAll.clicked.connect(show_all_workers)
 
+    def open_directory_groups():
+        dialog = QDialog(workers_widget)
+        ui_groups = Ui_DirectoryGroups()
+        ui_groups.setupUi(dialog)
+        dialog.setWindowTitle("Справочник групп")
 
+        ui_groups.quitButton.clicked.connect(dialog.reject)
+        dialog.exec()
+
+    ui_workers.groups.clicked.connect(open_directory_groups)
 
     sub_window.setWidget(workers_widget)
     obj.ui.mdiArea.addSubWindow(sub_window)
