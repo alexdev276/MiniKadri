@@ -3,8 +3,8 @@ from ui_workers import Ui_WorkersWindow
 from PySide6.QtWidgets import QMdiSubWindow, QWidget
 from PySide6.QtCore import Qt
 from database import get_connection
-from PySide6.QtWidgets import QDialog
-from ui_directorygroups import Ui_Form as Ui_DirectoryGroups
+from windows.dialogs.addgroups import open_directory_groups
+
 
 def open_workers(obj):
     if "WorkersWindow" in obj.ui.mdiArea.subWindowList():
@@ -62,6 +62,7 @@ def open_workers(obj):
         table_model.setRowCount(0)
         for worker in workers:
             table_model.appendRow([QStandardItem(value or "") for value in worker])
+
     def show_all_workers():
         with get_connection() as conn:
             with conn.cursor() as cursor:
@@ -79,20 +80,10 @@ def open_workers(obj):
     show_all_workers()
 
     tree.clicked.connect(show_department_workers)
-    ui_workers.is_dismissed.toggled.connect(lambda :show_department_workers(tree.currentIndex()))
+    ui_workers.is_dismissed.toggled.connect(lambda: show_department_workers(tree.currentIndex()))
     ui_workers.close.clicked.connect(sub_window.close)
     ui_workers.showAll.clicked.connect(show_all_workers)
-
-    def open_directory_groups():
-        dialog = QDialog(workers_widget)
-        ui_groups = Ui_DirectoryGroups()
-        ui_groups.setupUi(dialog)
-        dialog.setWindowTitle("Справочник групп")
-
-        ui_groups.quitButton.clicked.connect(dialog.reject)
-        dialog.exec()
-
-    ui_workers.groups.clicked.connect(open_directory_groups)
+    ui_workers.groups.clicked.connect(lambda: open_directory_groups(workers_widget))
 
     sub_window.setWidget(workers_widget)
     obj.ui.mdiArea.addSubWindow(sub_window)
