@@ -1,4 +1,5 @@
 from database import get_connection
+
 statements = (
     """alter table employees
             add inn varchar(10) not null;
