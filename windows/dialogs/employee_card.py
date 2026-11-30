@@ -13,139 +13,143 @@ def open_employee_card(obj, isnew: bool, employee_id=None):
     ui.setupUi(dialog)
     dialog.setWindowTitle("Работник / Добавить" if isnew else "Работник / Изменить")
 
-    def query(sql, params=()):
-        with get_connection() as conn:
-            with conn.cursor() as cursor:
-                cursor.execute(sql, params)
-                return [
-                    tuple(value.read() if hasattr(value, "read") else value for value in row)
-                    for row in cursor.fetchall()
-                ]
-
-    def set_date(widget, value):
-        if value is not None:
-            widget.setDate(QDate(value.year, value.month, value.day))
-
     def load_positions():
         ui.group_2.clear()
         group_id = ui.group.currentData()
         if group_id is None:
             return
 
-        for position_id, title in query(
-            "SELECT id, name FROM positions WHERE group_id = ? ORDER BY name",
-            (group_id,),
-        ):
-            ui.group_2.addItem(title, position_id)
+        with get_connection() as conn, conn.cursor() as cursor:
+            cursor.execute(
+                "SELECT id, name FROM positions WHERE group_id = ? ORDER BY name",
+                (group_id,),
+            )
+            for position_id, title in cursor:
+                ui.group_2.addItem(title, position_id)
 
-    for group_id, title in query("SELECT id, name FROM position_groups ORDER BY name"):
-        ui.group.addItem(title, group_id)
-
-    ui.group.currentIndexChanged.connect(load_positions)
-    load_positions()
+    with get_connection() as conn, conn.cursor() as cursor:
+        cursor.execute("SELECT id, name FROM position_groups ORDER BY name")
+        for group_id, title in cursor:
+            ui.group.addItem(title, group_id)
 
     ui.statuses.addItem("Работает", "active")
     ui.statuses.addItem("Уволен", "dismissed")
 
     if not isnew:
-        employees = query("""
-            SELECT e.last_name, e.first_name, e.middle_name, e.birth_date,
-                   e.position_id, p.group_id, e.inn, e.date_start,
-                   e.work_phone, e.home_phone, e.self_phone,
-                   e.note, e.photo, e.status
-            FROM employees e
-            JOIN positions p ON p.id = e.position_id
-            WHERE e.id = ?
-        """, (employee_id,))
+        with get_connection() as conn, conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT e.last_name, e.first_name, e.middle_name, e.birth_date,
+                       e.position_id, p.group_id, e.inn, e.date_start,
+                       e.work_phone, e.home_phone, e.self_phone,
+                       e.note, e.photo, e.status
+                FROM employees e
+                JOIN positions p ON p.id = e.position_id
+                WHERE e.id = ?
+            """, (employee_id,))
+            employee = cursor.fetchone()
 
-        if not employees:
-            QMessageBox.warning(dialog, "Карточка работника", "Работник не найден.")
-            return
+            if employee is None:
+                QMessageBox.warning(dialog, "Карточка работника", "Работник не найден.")
+                return
 
-        (
-            surname, name, patronymic, birth_date, position_id, group_id,
-            inn, date_start, work_phone, home_phone, mobile_phone,
-            note, photo, status,
-        ) = employees[0]
+            (
+                surname, name, patronymic, birth_date, position_id, group_id,
+                inn, date_start, work_phone, home_phone, mobile_phone,
+                note, photo, status,
+            ) = employee
 
-        ui.surname.setText(surname)
-        ui.name.setText(name)
-        ui.lastName.setText(patronymic or "")
-        ui.INN.setText(inn or "")
-        ui.workPhone.setText(work_phone or "")
-        ui.home.setText(home_phone or "")
-        ui.first.setText(mobile_phone or "")
-        ui.plainTextEdit.setPlainText(note or "")
-        set_date(ui.dateEdit_3, birth_date)
-        set_date(ui.dateEdit, date_start)
+            ui.surname.setText(surname)
+            ui.name.setText(name)
+            ui.lastName.setText(patronymic or "")
+            ui.INN.setText(inn or "")
+            ui.workPhone.setText(work_phone or "")
+            ui.home.setText(home_phone or "")
+            ui.first.setText(mobile_phone or "")
+            if hasattr(note, "read"):
+                note = note.read()
+            if hasattr(photo, "read"):
+                photo = photo.read()
+            ui.plainTextEdit.setPlainText(note or "")
+            ui.dateEdit_3.setDate(QDate(birth_date))
+            if date_start is not None:
+                ui.dateEdit.setDate(QDate(date_start))
 
-        ui.group.setCurrentIndex(ui.group.findData(group_id))
-        ui.group_2.setCurrentIndex(ui.group_2.findData(position_id))
-        ui.statuses.setCurrentIndex(ui.statuses.findData(status))
-        ui.isDissmissed.setChecked(status == "dismissed")
+            ui.group.setCurrentIndex(ui.group.findData(group_id))
+            load_positions()
+            ui.group_2.setCurrentIndex(ui.group_2.findData(position_id))
+            ui.statuses.setCurrentIndex(ui.statuses.findData(status))
+            ui.isDissmissed.setChecked(status == "dismissed")
 
-        if photo:
-            pixmap = QPixmap()
-            if pixmap.loadFromData(photo):
-                scene = QGraphicsScene(ui.graphicsView)
-                scene.addPixmap(pixmap)
-                ui.graphicsView.setScene(scene)
+            if photo:
+                pixmap = QPixmap()
+                if pixmap.loadFromData(photo):
+                    scene = QGraphicsScene(ui.graphicsView)
+                    scene.addPixmap(pixmap)
+                    ui.graphicsView.setScene(scene)
 
-        passports = query("""
-            SELECT FIRST 1 series, number, issued_by, issue_date
-            FROM employee_passports
-            WHERE employee_id = ?
-            ORDER BY issue_date DESC, id DESC
-        """, (employee_id,))
+            cursor.execute("""
+                SELECT FIRST 1 series, number, issued_by, issue_date
+                FROM employee_passports
+                WHERE employee_id = ?
+                ORDER BY issue_date DESC, id DESC
+            """, (employee_id,))
+            passport = cursor.fetchone()
 
-        if passports:
-            series, number, issued_by, issue_date = passports[0]
-            ui.lineEdit.setText(series)
-            ui.lineEdit_2.setText(number)
-            ui.lineEdit_7.setText(issued_by)
-            set_date(ui.dateEdit_2, issue_date)
+            if passport is not None:
+                series, number, issued_by, issue_date = passport
+                ui.lineEdit.setText(series)
+                ui.lineEdit_2.setText(number)
+                ui.lineEdit_7.setText(issued_by)
+                ui.dateEdit_2.setDate(QDate(issue_date))
 
-        education = query("""
-            SELECT institution, speciality, year_end
-            FROM education
-            WHERE employee_id = ?
-            ORDER BY year_end DESC
-        """, (employee_id,))
+            cursor.execute("""
+                SELECT institution, speciality, year_end
+                FROM education
+                WHERE employee_id = ?
+                ORDER BY year_end DESC
+            """, (employee_id,))
+            education = cursor.fetchall()
 
-        education_model = QStringListModel(
-            [f"{institution} — {speciality}, {year}" for institution, speciality, year in education],
-            ui.listView,
-        )
-        ui.listView.setModel(education_model)
+            education_model = QStringListModel(
+                [f"{institution} — {speciality}, {year}" for institution, speciality, year in education],
+                ui.listView,
+            )
+            ui.listView.setModel(education_model)
 
-        languages = query("""
-            SELECT l.name
-            FROM employee_languages el
-            JOIN languages l ON l.id = el.language_id
-            WHERE el.employee_id = ?
-            ORDER BY l.name
-        """, (employee_id,))
+            cursor.execute("""
+                SELECT l.name
+                FROM employee_languages el
+                JOIN languages l ON l.id = el.language_id
+                WHERE el.employee_id = ?
+                ORDER BY l.name
+            """, (employee_id,))
+            languages = cursor.fetchall()
 
-        language_model = QStandardItemModel(ui.tableView_2)
-        language_model.setHorizontalHeaderLabels(["Язык"])
-        for (language,) in languages:
-            language_model.appendRow(QStandardItem(language))
-        ui.tableView_2.setModel(language_model)
+            language_model = QStandardItemModel(ui.tableView_2)
+            language_model.setHorizontalHeaderLabels(["Язык"])
+            for (language,) in languages:
+                language_model.appendRow(QStandardItem(language))
+            ui.tableView_2.setModel(language_model)
 
-        military = query("""
-            SELECT category, rank, vus, office
-            FROM military
-            WHERE employee_id = ?
-        """, (employee_id,))
+            cursor.execute("""
+                SELECT category, rank, vus, office
+                FROM military
+                WHERE employee_id = ?
+            """, (employee_id,))
+            military = cursor.fetchone()
 
-        if military:
-            category, rank, vus, office = military[0]
-            ui.lineEdit_22.setText(category or "")
-            ui.lineEdit_23.setText(rank or "")
-            ui.lineEdit_26.setText(vus or "")
-            ui.lineEdit_27.setText(office or "")
+            if military is not None:
+                category, rank, vus, office = military
+                ui.lineEdit_22.setText(category or "")
+                ui.lineEdit_23.setText(rank or "")
+                ui.lineEdit_26.setText(vus or "")
+                ui.lineEdit_27.setText(office or "")
 
-    ui.editGroups.clicked.connect(lambda: open_directory_groups(dialog))
-    ui.openDirGroups.clicked.connect(lambda: open_directory_groups(dialog))
+    else:
+        load_positions()
+
+    ui.group.currentIndexChanged.connect(load_positions)
+    for button in (ui.editGroups, ui.openDirGroups):
+        button.clicked.connect(lambda: open_directory_groups(dialog))
     ui.discardBtn.clicked.connect(dialog.reject)
     return dialog.exec()
