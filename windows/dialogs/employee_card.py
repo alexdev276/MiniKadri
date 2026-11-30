@@ -13,20 +13,26 @@ def open_employee_card(obj, isnew: bool, employee_id=None):
         dialog.setWindowTitle(f"Работник / Добавить")
     else:
         dialog.setWindowTitle(f"Работник / Изменить")
+    def reload_employee_card():
+        with get_connection() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute("select id, name from position_groups")
+                for id, name in cursor.fetchall():
+                    ui_groups.group.addItem(name, id)
 
-    if not isnew:
-        with get_connection() as conn:
-            with conn.cursor() as cursor:
-                cursor.execute("""
-                        SELECT last_name, first_name, middle_name, birth_date
-                        FROM employees
-                        WHERE id = ?
-                    """, (employee_id,))
-                employee = cursor.fetchone()
+        if not isnew:
+            with get_connection() as conn:
+                with conn.cursor() as cursor:
+                    cursor.execute("""
+                            SELECT last_name, first_name, middle_name, birth_date
+                            FROM employees
+                            WHERE id = ?
+                        """, (employee_id,))
+                    employee = cursor.fetchone()
 
-        if employee is None:
-            QMessageBox.warning(dialog, "Карточка работника", "Работник не найден.")
-            return
+            if employee is None:
+                QMessageBox.warning(dialog, "Карточка работника", "Работник не найден.")
+                return
 
         surname, name, patronymic, birth_date = employee
         ui_groups.surname.setText(surname)
@@ -35,5 +41,5 @@ def open_employee_card(obj, isnew: bool, employee_id=None):
         ui_groups.dateEdit_3.setDate(
             QDate(birth_date.year, birth_date.month, birth_date.day)
         )
-
+    reload_employee_card()
     dialog.exec()
