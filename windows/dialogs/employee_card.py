@@ -20,6 +20,15 @@ def open_employee_card(obj, isnew: bool, employee_id=None):
                 for id, name in cursor.fetchall():
                     ui_groups.group.addItem(name, id)
 
+        position_group_id = ui_groups.group.currentData()
+
+        with get_connection() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute("select id, name from position where group_id = ?", (position_group_id,))
+                for id, name in cursor.fetchall():
+                    ui_groups.group_2.addItem(name, id)
+
+
         if not isnew:
             with get_connection() as conn:
                 with conn.cursor() as cursor:
