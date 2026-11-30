@@ -17,9 +17,9 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDateEdit,
     QGraphicsView, QGridLayout, QHBoxLayout, QHeaderView,
-    QLabel, QLineEdit, QListView, QPlainTextEdit,
-    QPushButton, QSizePolicy, QSpacerItem, QTabWidget,
-    QTableView, QToolButton, QVBoxLayout, QWidget)
+    QLabel, QLineEdit, QPlainTextEdit, QPushButton,
+    QSizePolicy, QSpacerItem, QTabWidget, QTableView,
+    QToolButton, QVBoxLayout, QWidget)
 
 class Ui_Form(object):
     def setupUi(self, Form):
@@ -670,10 +670,10 @@ class Ui_Form(object):
 
         self.verticalLayout_38.addWidget(self.label_46)
 
-        self.listView = QListView(self.education)
-        self.listView.setObjectName(u"listView")
+        self.educationTable = QTableView(self.education)
+        self.educationTable.setObjectName(u"educationTable")
 
-        self.verticalLayout_38.addWidget(self.listView)
+        self.verticalLayout_38.addWidget(self.educationTable)
 
         self.horizontalLayout_19 = QHBoxLayout()
         self.horizontalLayout_19.setObjectName(u"horizontalLayout_19")

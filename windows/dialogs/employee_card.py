@@ -1,4 +1,4 @@
-from PySide6.QtCore import QDate, QStringListModel
+from PySide6.QtCore import QDate, Qt
 from PySide6.QtGui import QPixmap, QStandardItem, QStandardItemModel
 from PySide6.QtWidgets import QDialog, QGraphicsScene, QMessageBox
 
@@ -34,6 +34,10 @@ def open_employee_card(obj, isnew: bool, employee_id=None):
 
     ui.statuses.addItem("Работает", "active")
     ui.statuses.addItem("Уволен", "dismissed")
+
+    education_model = QStandardItemModel(ui.educationTable)
+    education_model.setHorizontalHeaderLabels(["Учебное заведение", "Специальность", "Год окончания"])
+    ui.educationTable.setModel(education_model)
 
     if not isnew:
         with get_connection() as conn, conn.cursor() as cursor:
@@ -108,28 +112,12 @@ def open_employee_card(obj, isnew: bool, employee_id=None):
                 WHERE employee_id = ?
                 ORDER BY year_end DESC
             """, (employee_id,))
-            education = cursor.fetchall()
-
-            education_model = QStringListModel(
-                [f"{institution} — {speciality}, {year}" for institution, speciality, year in education],
-                ui.listView,
-            )
-            ui.listView.setModel(education_model)
-
-            cursor.execute("""
-                SELECT l.name
-                FROM employee_languages el
-                JOIN languages l ON l.id = el.language_id
-                WHERE el.employee_id = ?
-                ORDER BY l.name
-            """, (employee_id,))
-            languages = cursor.fetchall()
-
-            language_model = QStandardItemModel(ui.tableView_2)
-            language_model.setHorizontalHeaderLabels(["Язык"])
-            for (language,) in languages:
-                language_model.appendRow(QStandardItem(language))
-            ui.tableView_2.setModel(language_model)
+            for institution, speciality, year in cursor:
+                education_model.appendRow([
+                    QStandardItem(institution),
+                    QStandardItem(speciality),
+                    QStandardItem(str(year)),
+                ])
 
             cursor.execute("""
                 SELECT category, rank, vus, office
@@ -147,6 +135,24 @@ def open_employee_card(obj, isnew: bool, employee_id=None):
 
     else:
         load_positions()
+
+    language_model = QStandardItemModel(ui.tableView_2)
+    language_model.setHorizontalHeaderLabels(["Знает", "Язык"])
+    with get_connection() as conn, conn.cursor() as cursor:
+        cursor.execute("""
+            SELECT l.name, el.employee_id
+            FROM languages l
+            LEFT JOIN employee_languages el
+                ON el.language_id = l.id AND el.employee_id = ?
+            ORDER BY l.name
+        """, (None if isnew else employee_id,))
+        for language, linked_employee_id in cursor:
+            known = QStandardItem()
+            known.setCheckState(
+                Qt.CheckState.Checked if linked_employee_id is not None else Qt.CheckState.Unchecked
+            )
+            language_model.appendRow([known, QStandardItem(language)])
+    ui.tableView_2.setModel(language_model)
 
     ui.group.currentIndexChanged.connect(load_positions)
     for button in (ui.editGroups, ui.openDirGroups):

@@ -733,7 +733,7 @@
         </widget>
        </item>
        <item>
-        <widget class="QListView" name="listView"/>
+        <widget class="QTableView" name="educationTable"/>
        </item>
        <item>
         <layout class="QHBoxLayout" name="horizontalLayout_19">
