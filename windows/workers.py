@@ -4,6 +4,7 @@ from PySide6.QtWidgets import QMdiSubWindow, QWidget
 from PySide6.QtCore import Qt
 from database import get_connection
 from windows.dialogs.addgroups import open_directory_groups
+from windows.dialogs.employee_card import open_employee_card
 
 
 def open_workers(obj):
@@ -84,6 +85,7 @@ def open_workers(obj):
     ui_workers.close.clicked.connect(sub_window.close)
     ui_workers.showAll.clicked.connect(show_all_workers)
     ui_workers.groups.clicked.connect(lambda: open_directory_groups(workers_widget))
+    ui_workers.addWorker.clicked.connect(lambda: open_employee_card(workers_widget, True))
 
     sub_window.setWidget(workers_widget)
     obj.ui.mdiArea.addSubWindow(sub_window)

@@ -1,8 +1,6 @@
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QStandardItemModel, QStandardItem, QShortcut, QKeySequence
 from PySide6.QtWidgets import QDialog, QMessageBox, QInputDialog
-
-import ui_directorygroups
 from database import get_connection
 from ui_directorygroups import Ui_Form as Ui_DirectoryGroups
 

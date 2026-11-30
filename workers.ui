@@ -85,7 +85,7 @@
      <item>
       <layout class="QVBoxLayout" name="verticalLayout_3">
        <item>
-        <widget class="QPushButton" name="pushButton_6">
+        <widget class="QPushButton" name="addWorker">
          <property name="text">
           <string>Добавить</string>
          </property>
