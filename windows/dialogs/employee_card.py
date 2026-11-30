@@ -1,4 +1,4 @@
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QDate
 from PySide6.QtGui import QStandardItemModel, QStandardItem, QShortcut, QKeySequence
 from PySide6.QtWidgets import QDialog, QMessageBox, QInputDialog
 from database import get_connection
@@ -14,9 +14,26 @@ def open_employee_card(obj, isnew: bool, employee_id=None):
     else:
         dialog.setWindowTitle(f"Работник / Изменить")
 
-    def save_changes():
+    if not isnew:
         with get_connection() as conn:
             with conn.cursor() as cursor:
-                pass
+                cursor.execute("""
+                        SELECT last_name, first_name, middle_name, birth_date
+                        FROM employees
+                        WHERE id = ?
+                    """, (employee_id,))
+                employee = cursor.fetchone()
+
+        if employee is None:
+            QMessageBox.warning(dialog, "Карточка работника", "Работник не найден.")
+            return
+
+        surname, name, patronymic, birth_date = employee
+        ui_groups.surname.setText(surname)
+        ui_groups.name.setText(name)
+        ui_groups.lastName.setText(patronymic or "")
+        ui_groups.dateEdit_3.setDate(
+            QDate(birth_date.year, birth_date.month, birth_date.day)
+        )
 
     dialog.exec()
