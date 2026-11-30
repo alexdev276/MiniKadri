@@ -3,6 +3,7 @@ from PySide6.QtGui import QStandardItemModel, QStandardItem, QShortcut, QKeySequ
 from PySide6.QtWidgets import QDialog, QMessageBox, QInputDialog
 from database import get_connection
 from ui_employee import Ui_Form as Ui_Employee
+from windows.dialogs.addgroups import open_directory_groups
 
 
 def open_employee_card(obj, isnew: bool, employee_id=None):
@@ -54,4 +55,8 @@ def open_employee_card(obj, isnew: bool, employee_id=None):
             QDate(birth_date.year, birth_date.month, birth_date.day)
         )
     reload_employee_card()
+
+    ui_groups.editGroups.clicked.connect(lambda :open_directory_groups(obj))
+    ui_groups.openDirGroups.clicked.connect(lambda :open_directory_groups(obj))
+
     dialog.exec()
