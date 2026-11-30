@@ -45,6 +45,13 @@ def open_workers(obj):
     table.setModel(table_model)
     table.setSortingEnabled(True)
 
+    def fill_workers_table(workers):
+        table_model.setRowCount(0)
+        for employee_id, *values in workers:
+            items = [QStandardItem(value or "") for value in values]
+            items[0].setData(employee_id, Qt.ItemDataRole.UserRole)
+            table_model.appendRow(items)
+
     def show_department_workers(index):
         group_id = index.data(Qt.ItemDataRole.UserRole)
         show_dismissed = ui_workers.is_dismissed.isChecked()
@@ -52,7 +59,7 @@ def open_workers(obj):
         with get_connection() as conn:
             with conn.cursor() as cursor:
                 cursor.execute("""
-                    select e.last_name, e.first_name, e.middle_name, p.name
+                    select e.id, e.last_name, e.first_name, e.middle_name, p.name
                     from employees e
                     join positions p ON p.id = e.position_id
                     where p.group_id = ?
@@ -61,22 +68,20 @@ def open_workers(obj):
                 workers = cursor.fetchall()
 
         table_model.setRowCount(0)
-        for worker in workers:
-            table_model.appendRow([QStandardItem(value or "") for value in worker])
+        fill_workers_table(workers)
 
     def show_all_workers():
         with get_connection() as conn:
             with conn.cursor() as cursor:
                 cursor.execute("""
-                        select e.last_name, e.first_name, e.middle_name, p.name
+                        select e.id, e.last_name, e.first_name, e.middle_name, p.name
                         from employees e
                         join positions p on p.id = e.position_id
                         order by e.last_name, e.first_name
                         """)
                 workers = cursor.fetchall()
         table_model.setRowCount(0)
-        for worker in workers:
-            table_model.appendRow([QStandardItem(value or "") for value in worker])
+        fill_workers_table(workers)
 
     show_all_workers()
 
@@ -86,6 +91,14 @@ def open_workers(obj):
     ui_workers.showAll.clicked.connect(show_all_workers)
     ui_workers.groups.clicked.connect(lambda: open_directory_groups(workers_widget))
     ui_workers.addWorker.clicked.connect(lambda: open_employee_card(workers_widget, True))
+
+    def open_selected_employee(index):
+        first_cell = index.sibling(index.row(), 0)
+        employee_id = first_cell.data(Qt.ItemDataRole.UserRole)
+        if employee_id is not None:
+            open_employee_card(workers_widget, False, employee_id)
+
+    table.clicked.connect(open_selected_employee)
 
     sub_window.setWidget(workers_widget)
     obj.ui.mdiArea.addSubWindow(sub_window)
