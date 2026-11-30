@@ -177,35 +177,6 @@ class Ui_Form(object):
 
         self.verticalLayout_7.addLayout(self.horizontalLayout_5)
 
-        self.horizontalLayout_6 = QHBoxLayout()
-        self.horizontalLayout_6.setObjectName(u"horizontalLayout_6")
-        self.label_10 = QLabel(self.general)
-        self.label_10.setObjectName(u"label_10")
-
-        self.horizontalLayout_6.addWidget(self.label_10)
-
-        self.tabel = QLineEdit(self.general)
-        self.tabel.setObjectName(u"tabel")
-
-        self.horizontalLayout_6.addWidget(self.tabel)
-
-        self.horizontalSpacer_3 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.horizontalLayout_6.addItem(self.horizontalSpacer_3)
-
-        self.label_11 = QLabel(self.general)
-        self.label_11.setObjectName(u"label_11")
-
-        self.horizontalLayout_6.addWidget(self.label_11)
-
-        self.regpff = QLineEdit(self.general)
-        self.regpff.setObjectName(u"regpff")
-
-        self.horizontalLayout_6.addWidget(self.regpff)
-
-
-        self.verticalLayout_7.addLayout(self.horizontalLayout_6)
-
         self.label_12 = QLabel(self.general)
         self.label_12.setObjectName(u"label_12")
         sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Maximum)
@@ -238,20 +209,10 @@ class Ui_Form(object):
 
         self.gridLayout_3.addWidget(self.workPhone, 0, 1, 1, 1)
 
-        self.second = QLineEdit(self.general)
-        self.second.setObjectName(u"second")
-
-        self.gridLayout_3.addWidget(self.second, 1, 4, 1, 1)
-
         self.label_13 = QLabel(self.general)
         self.label_13.setObjectName(u"label_13")
 
         self.gridLayout_3.addWidget(self.label_13, 0, 0, 1, 1)
-
-        self.label_16 = QLabel(self.general)
-        self.label_16.setObjectName(u"label_16")
-
-        self.gridLayout_3.addWidget(self.label_16, 1, 3, 1, 1)
 
         self.home = QLineEdit(self.general)
         self.home.setObjectName(u"home")
@@ -927,13 +888,10 @@ class Ui_Form(object):
         self.isDissmissed.setText(QCoreApplication.translate("Form", u"\u0423\u0432\u043e\u043b\u0435\u043d", None))
         self.label_8.setText(QCoreApplication.translate("Form", u"\u0414\u0430\u0442\u0430 \u043f\u0440\u0438\u0435\u043c\u0430 \u043d\u0430 \u0440\u0430\u0431\u043e\u0442\u0443", None))
         self.label_9.setText(QCoreApplication.translate("Form", u"\u0418\u041d\u041d", None))
-        self.label_10.setText(QCoreApplication.translate("Form", u"\u0422\u0430\u0431\u0435\u043b\u044c\u043d\u044b\u0439 \u2116", None))
-        self.label_11.setText(QCoreApplication.translate("Form", u"\u0420\u0435\u0433. \u2116 \u0432 \u041f\u0424\u0424", None))
         self.label_12.setText(QCoreApplication.translate("Form", u"\u0422\u0435\u043b\u0435\u0444\u043e\u043d\u044b", None))
         self.label_15.setText(QCoreApplication.translate("Form", u"\u0414\u043e\u043c\u0430\u0448\u043d\u0438\u0439", None))
-        self.label_14.setText(QCoreApplication.translate("Form", u"\u0421\u043e\u0442\u043e\u0432\u044b\u0439 1", None))
+        self.label_14.setText(QCoreApplication.translate("Form", u"\u0421\u043e\u0442\u043e\u0432\u044b\u0439", None))
         self.label_13.setText(QCoreApplication.translate("Form", u"\u0420\u0430\u0431\u043e\u0447\u0438\u0439", None))
-        self.label_16.setText(QCoreApplication.translate("Form", u"\u0421\u043e\u0442\u043e\u0432\u044b\u0439 2", None))
         self.label_17.setText(QCoreApplication.translate("Form", u"\u0424\u043e\u0442\u043e\u0433\u0440\u0430\u0444\u0438\u044f", None))
         self.changePhoto.setText(QCoreApplication.translate("Form", u"...", None))
         self.deletePhoto.setText(QCoreApplication.translate("Form", u"\u0443\u0434\u0430\u043b\u0438\u0442\u044c", None))
@@ -967,7 +925,7 @@ class Ui_Form(object):
         self.pushButton_3.setText(QCoreApplication.translate("Form", u"\u0414\u043e\u0431\u0430\u0432\u0438\u0442\u044c", None))
         self.pushButton.setText(QCoreApplication.translate("Form", u"\u0423\u0434\u0430\u043b\u0438\u0442\u044c", None))
         self.label_47.setText(QCoreApplication.translate("Form", u"\u0418\u043d\u043e\u0441\u0442\u0440\u0430\u043d\u043d\u044b\u0435 \u044f\u0437\u044b\u043a\u0438", None))
-        self.tabs.setTabText(self.tabs.indexOf(self.education), QCoreApplication.translate("Form", u"\u041e\u0431\u0440\u0430\u0437\u043e\u0432\u043d\u0438\u0435", None))
+        self.tabs.setTabText(self.tabs.indexOf(self.education), QCoreApplication.translate("Form", u"\u041e\u0431\u0440\u0430\u0437\u043e\u0432\u0430\u043d\u0438\u0435", None))
         self.label_48.setText(QCoreApplication.translate("Form", u"\u0412\u043e\u0438\u043d\u0441\u043a\u0438\u0439 \u0443\u0447\u0435\u0442", None))
         self.label_51.setText(QCoreApplication.translate("Form", u"\u0421\u043e\u0441\u0442\u0430\u0432 (\u043f\u0440\u043e\u0444\u0438\u043b\u044c)", None))
         self.label_53.setText(QCoreApplication.translate("Form", u"\u041a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u044f \u0433\u043e\u0434\u043d\u043e\u0441\u0442\u0438 \u043a \u0432\u043e\u0435\u043d\u043d\u043e\u0439 \u0441\u043b\u0443\u0436\u0431\u0435", None))

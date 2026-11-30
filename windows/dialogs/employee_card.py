@@ -47,10 +47,10 @@ def open_employee_card(obj, isnew: bool, employee_id=None):
                 QMessageBox.warning(dialog, "Карточка работника", "Работник не найден.")
                 return
 
-        surname, name, patronymic, birth_date = employee
+        surname, name, last_name, birth_date = employee
         ui_groups.surname.setText(surname)
         ui_groups.name.setText(name)
-        ui_groups.lastName.setText(patronymic or "")
+        ui_groups.lastName.setText(last_name or "")
         ui_groups.dateEdit_3.setDate(
             QDate(birth_date.year, birth_date.month, birth_date.day)
         )

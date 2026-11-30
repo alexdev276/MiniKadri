@@ -159,6 +159,21 @@ def schema(connection):
         )""",
         """alter table employees
             add status varchar(10) default 'active' not null;
+        """,
+        """alter table employees
+            add inn varchar(10) not null;
+        """,
+        """alter table employees
+            add date_start date;
+        """,
+        """alter table employees
+            add work_phone varchar(20);
+        """,
+        """alter table employees
+            add home_phone varchar(20);
+        """,
+        """alter table employees
+            add self_phone varchar(20);
         """
     )
     with connection.cursor() as cursor:

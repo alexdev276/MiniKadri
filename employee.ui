@@ -178,43 +178,6 @@
             </layout>
            </item>
            <item>
-            <layout class="QHBoxLayout" name="horizontalLayout_6">
-             <item>
-              <widget class="QLabel" name="label_10">
-               <property name="text">
-                <string>Табельный №</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLineEdit" name="tabel"/>
-             </item>
-             <item>
-              <spacer name="horizontalSpacer_3">
-               <property name="orientation">
-                <enum>Qt::Orientation::Horizontal</enum>
-               </property>
-               <property name="sizeHint" stdset="0">
-                <size>
-                 <width>40</width>
-                 <height>20</height>
-                </size>
-               </property>
-              </spacer>
-             </item>
-             <item>
-              <widget class="QLabel" name="label_11">
-               <property name="text">
-                <string>Рег. № в ПФФ</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLineEdit" name="regpff"/>
-             </item>
-            </layout>
-           </item>
-           <item>
             <widget class="QLabel" name="label_12">
              <property name="sizePolicy">
               <sizepolicy hsizetype="Maximum" vsizetype="Maximum">
@@ -239,7 +202,7 @@
              <item row="0" column="3">
               <widget class="QLabel" name="label_14">
                <property name="text">
-                <string>Сотовый 1</string>
+                <string>Сотовый</string>
                </property>
               </widget>
              </item>
@@ -249,20 +212,10 @@
              <item row="0" column="1">
               <widget class="QLineEdit" name="workPhone"/>
              </item>
-             <item row="1" column="4">
-              <widget class="QLineEdit" name="second"/>
-             </item>
              <item row="0" column="0">
               <widget class="QLabel" name="label_13">
                <property name="text">
                 <string>Рабочий</string>
-               </property>
-              </widget>
-             </item>
-             <item row="1" column="3">
-              <widget class="QLabel" name="label_16">
-               <property name="text">
-                <string>Сотовый 2</string>
                </property>
               </widget>
              </item>
@@ -769,7 +722,7 @@
      </widget>
      <widget class="QWidget" name="education">
       <attribute name="title">
-       <string>Образовние</string>
+       <string>Образование</string>
       </attribute>
       <layout class="QVBoxLayout" name="verticalLayout_38">
        <item>

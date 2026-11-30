@@ -23,7 +23,7 @@ class Ui_WorkersWindow(object):
     def setupUi(self, WorkersWindow):
         if not WorkersWindow.objectName():
             WorkersWindow.setObjectName(u"WorkersWindow")
-        WorkersWindow.resize(651, 521)
+        WorkersWindow.resize(680, 540)
         self.verticalLayout_2 = QVBoxLayout(WorkersWindow)
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
         self.horizontalLayout = QHBoxLayout()
@@ -65,12 +65,14 @@ class Ui_WorkersWindow(object):
         self.horizontalLayout_3.setObjectName(u"horizontalLayout_3")
         self.treeView = QTreeView(WorkersWindow)
         self.treeView.setObjectName(u"treeView")
+        self.treeView.setEnabled(True)
         self.treeView.setMaximumSize(QSize(150, 16777215))
 
         self.horizontalLayout_3.addWidget(self.treeView)
 
         self.tableView = QTableView(WorkersWindow)
         self.tableView.setObjectName(u"tableView")
+        self.tableView.setEnabled(True)
 
         self.horizontalLayout_3.addWidget(self.tableView)
 
