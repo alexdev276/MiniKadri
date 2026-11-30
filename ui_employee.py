@@ -82,18 +82,23 @@ class Ui_Form(object):
 
         self.verticalLayout_2.addWidget(self.label)
 
+        self.horizontalLayout_20 = QHBoxLayout()
+        self.horizontalLayout_20.setObjectName(u"horizontalLayout_20")
         self.group = QComboBox(Form)
         self.group.setObjectName(u"group")
 
-        self.verticalLayout_2.addWidget(self.group)
-
-
-        self.horizontalLayout.addLayout(self.verticalLayout_2)
+        self.horizontalLayout_20.addWidget(self.group)
 
         self.editGroups = QToolButton(Form)
         self.editGroups.setObjectName(u"editGroups")
 
-        self.horizontalLayout.addWidget(self.editGroups)
+        self.horizontalLayout_20.addWidget(self.editGroups)
+
+
+        self.verticalLayout_2.addLayout(self.horizontalLayout_20)
+
+
+        self.horizontalLayout.addLayout(self.verticalLayout_2)
 
 
         self.verticalLayout.addLayout(self.horizontalLayout)
@@ -110,6 +115,11 @@ class Ui_Form(object):
         self.verticalLayout_7.setObjectName(u"verticalLayout_7")
         self.label_6 = QLabel(self.general)
         self.label_6.setObjectName(u"label_6")
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
+        sizePolicy.setHorizontalStretch(0)
+        sizePolicy.setVerticalStretch(0)
+        sizePolicy.setHeightForWidth(self.label_6.sizePolicy().hasHeightForWidth())
+        self.label_6.setSizePolicy(sizePolicy)
 
         self.verticalLayout_7.addWidget(self.label_6)
 
@@ -198,66 +208,62 @@ class Ui_Form(object):
 
         self.label_12 = QLabel(self.general)
         self.label_12.setObjectName(u"label_12")
+        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Maximum)
+        sizePolicy1.setHorizontalStretch(0)
+        sizePolicy1.setVerticalStretch(0)
+        sizePolicy1.setHeightForWidth(self.label_12.sizePolicy().hasHeightForWidth())
+        self.label_12.setSizePolicy(sizePolicy1)
 
         self.verticalLayout_7.addWidget(self.label_12)
 
-        self.horizontalLayout_7 = QHBoxLayout()
-        self.horizontalLayout_7.setObjectName(u"horizontalLayout_7")
-        self.label_13 = QLabel(self.general)
-        self.label_13.setObjectName(u"label_13")
+        self.gridLayout_3 = QGridLayout()
+        self.gridLayout_3.setObjectName(u"gridLayout_3")
+        self.label_15 = QLabel(self.general)
+        self.label_15.setObjectName(u"label_15")
 
-        self.horizontalLayout_7.addWidget(self.label_13)
-
-        self.workPhone = QLineEdit(self.general)
-        self.workPhone.setObjectName(u"workPhone")
-
-        self.horizontalLayout_7.addWidget(self.workPhone)
-
-        self.horizontalSpacer_4 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.horizontalLayout_7.addItem(self.horizontalSpacer_4)
+        self.gridLayout_3.addWidget(self.label_15, 1, 0, 1, 1)
 
         self.label_14 = QLabel(self.general)
         self.label_14.setObjectName(u"label_14")
 
-        self.horizontalLayout_7.addWidget(self.label_14)
+        self.gridLayout_3.addWidget(self.label_14, 0, 3, 1, 1)
 
         self.first = QLineEdit(self.general)
         self.first.setObjectName(u"first")
 
-        self.horizontalLayout_7.addWidget(self.first)
+        self.gridLayout_3.addWidget(self.first, 0, 4, 1, 1)
 
+        self.workPhone = QLineEdit(self.general)
+        self.workPhone.setObjectName(u"workPhone")
 
-        self.verticalLayout_7.addLayout(self.horizontalLayout_7)
-
-        self.horizontalLayout_8 = QHBoxLayout()
-        self.horizontalLayout_8.setObjectName(u"horizontalLayout_8")
-        self.label_15 = QLabel(self.general)
-        self.label_15.setObjectName(u"label_15")
-
-        self.horizontalLayout_8.addWidget(self.label_15)
-
-        self.home = QLineEdit(self.general)
-        self.home.setObjectName(u"home")
-
-        self.horizontalLayout_8.addWidget(self.home)
-
-        self.horizontalSpacer_5 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.horizontalLayout_8.addItem(self.horizontalSpacer_5)
-
-        self.label_16 = QLabel(self.general)
-        self.label_16.setObjectName(u"label_16")
-
-        self.horizontalLayout_8.addWidget(self.label_16)
+        self.gridLayout_3.addWidget(self.workPhone, 0, 1, 1, 1)
 
         self.second = QLineEdit(self.general)
         self.second.setObjectName(u"second")
 
-        self.horizontalLayout_8.addWidget(self.second)
+        self.gridLayout_3.addWidget(self.second, 1, 4, 1, 1)
+
+        self.label_13 = QLabel(self.general)
+        self.label_13.setObjectName(u"label_13")
+
+        self.gridLayout_3.addWidget(self.label_13, 0, 0, 1, 1)
+
+        self.label_16 = QLabel(self.general)
+        self.label_16.setObjectName(u"label_16")
+
+        self.gridLayout_3.addWidget(self.label_16, 1, 3, 1, 1)
+
+        self.home = QLineEdit(self.general)
+        self.home.setObjectName(u"home")
+
+        self.gridLayout_3.addWidget(self.home, 1, 1, 1, 1)
+
+        self.horizontalSpacer_4 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.gridLayout_3.addItem(self.horizontalSpacer_4, 0, 2, 1, 1)
 
 
-        self.verticalLayout_7.addLayout(self.horizontalLayout_8)
+        self.verticalLayout_7.addLayout(self.gridLayout_3)
 
 
         self.horizontalLayout_3.addLayout(self.verticalLayout_7)
@@ -302,12 +308,12 @@ class Ui_Form(object):
 
         self.plainTextEdit = QPlainTextEdit(self.general)
         self.plainTextEdit.setObjectName(u"plainTextEdit")
-        sizePolicy = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Maximum)
-        sizePolicy.setHorizontalStretch(0)
-        sizePolicy.setVerticalStretch(0)
-        sizePolicy.setHeightForWidth(self.plainTextEdit.sizePolicy().hasHeightForWidth())
-        self.plainTextEdit.setSizePolicy(sizePolicy)
-        self.plainTextEdit.setMaximumSize(QSize(16777215, 50))
+        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Minimum)
+        sizePolicy2.setHorizontalStretch(0)
+        sizePolicy2.setVerticalStretch(0)
+        sizePolicy2.setHeightForWidth(self.plainTextEdit.sizePolicy().hasHeightForWidth())
+        self.plainTextEdit.setSizePolicy(sizePolicy2)
+        self.plainTextEdit.setMaximumSize(QSize(16777215, 100))
 
         self.verticalLayout_6.addWidget(self.plainTextEdit)
 
@@ -332,11 +338,11 @@ class Ui_Form(object):
 
         self.lineEdit = QLineEdit(self.passport)
         self.lineEdit.setObjectName(u"lineEdit")
-        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
-        sizePolicy1.setHorizontalStretch(0)
-        sizePolicy1.setVerticalStretch(0)
-        sizePolicy1.setHeightForWidth(self.lineEdit.sizePolicy().hasHeightForWidth())
-        self.lineEdit.setSizePolicy(sizePolicy1)
+        sizePolicy3 = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
+        sizePolicy3.setHorizontalStretch(0)
+        sizePolicy3.setVerticalStretch(0)
+        sizePolicy3.setHeightForWidth(self.lineEdit.sizePolicy().hasHeightForWidth())
+        self.lineEdit.setSizePolicy(sizePolicy3)
 
         self.verticalLayout_12.addWidget(self.lineEdit)
 
@@ -352,8 +358,8 @@ class Ui_Form(object):
 
         self.lineEdit_2 = QLineEdit(self.passport)
         self.lineEdit_2.setObjectName(u"lineEdit_2")
-        sizePolicy1.setHeightForWidth(self.lineEdit_2.sizePolicy().hasHeightForWidth())
-        self.lineEdit_2.setSizePolicy(sizePolicy1)
+        sizePolicy3.setHeightForWidth(self.lineEdit_2.sizePolicy().hasHeightForWidth())
+        self.lineEdit_2.setSizePolicy(sizePolicy3)
 
         self.verticalLayout_14.addWidget(self.lineEdit_2)
 
@@ -459,11 +465,11 @@ class Ui_Form(object):
 
         self.lineEdit_3 = QLineEdit(self.passport)
         self.lineEdit_3.setObjectName(u"lineEdit_3")
-        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
-        sizePolicy2.setHorizontalStretch(0)
-        sizePolicy2.setVerticalStretch(0)
-        sizePolicy2.setHeightForWidth(self.lineEdit_3.sizePolicy().hasHeightForWidth())
-        self.lineEdit_3.setSizePolicy(sizePolicy2)
+        sizePolicy4 = QSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
+        sizePolicy4.setHorizontalStretch(0)
+        sizePolicy4.setVerticalStretch(0)
+        sizePolicy4.setHeightForWidth(self.lineEdit_3.sizePolicy().hasHeightForWidth())
+        self.lineEdit_3.setSizePolicy(sizePolicy4)
 
         self.verticalLayout_20.addWidget(self.lineEdit_3)
 
@@ -514,8 +520,8 @@ class Ui_Form(object):
 
         self.lineEdit_9 = QLineEdit(self.passport)
         self.lineEdit_9.setObjectName(u"lineEdit_9")
-        sizePolicy2.setHeightForWidth(self.lineEdit_9.sizePolicy().hasHeightForWidth())
-        self.lineEdit_9.setSizePolicy(sizePolicy2)
+        sizePolicy4.setHeightForWidth(self.lineEdit_9.sizePolicy().hasHeightForWidth())
+        self.lineEdit_9.setSizePolicy(sizePolicy4)
 
         self.verticalLayout_23.addWidget(self.lineEdit_9)
 
@@ -531,8 +537,8 @@ class Ui_Form(object):
 
         self.lineEdit_10 = QLineEdit(self.passport)
         self.lineEdit_10.setObjectName(u"lineEdit_10")
-        sizePolicy1.setHeightForWidth(self.lineEdit_10.sizePolicy().hasHeightForWidth())
-        self.lineEdit_10.setSizePolicy(sizePolicy1)
+        sizePolicy3.setHeightForWidth(self.lineEdit_10.sizePolicy().hasHeightForWidth())
+        self.lineEdit_10.setSizePolicy(sizePolicy3)
 
         self.verticalLayout_24.addWidget(self.lineEdit_10)
 
@@ -548,8 +554,8 @@ class Ui_Form(object):
 
         self.lineEdit_11 = QLineEdit(self.passport)
         self.lineEdit_11.setObjectName(u"lineEdit_11")
-        sizePolicy1.setHeightForWidth(self.lineEdit_11.sizePolicy().hasHeightForWidth())
-        self.lineEdit_11.setSizePolicy(sizePolicy1)
+        sizePolicy3.setHeightForWidth(self.lineEdit_11.sizePolicy().hasHeightForWidth())
+        self.lineEdit_11.setSizePolicy(sizePolicy3)
 
         self.verticalLayout_25.addWidget(self.lineEdit_11)
 
@@ -575,8 +581,8 @@ class Ui_Form(object):
 
         self.lineEdit_12 = QLineEdit(self.passport)
         self.lineEdit_12.setObjectName(u"lineEdit_12")
-        sizePolicy1.setHeightForWidth(self.lineEdit_12.sizePolicy().hasHeightForWidth())
-        self.lineEdit_12.setSizePolicy(sizePolicy1)
+        sizePolicy3.setHeightForWidth(self.lineEdit_12.sizePolicy().hasHeightForWidth())
+        self.lineEdit_12.setSizePolicy(sizePolicy3)
 
         self.verticalLayout_26.addWidget(self.lineEdit_12)
 
@@ -627,8 +633,8 @@ class Ui_Form(object):
 
         self.lineEdit_19 = QLineEdit(self.passport)
         self.lineEdit_19.setObjectName(u"lineEdit_19")
-        sizePolicy1.setHeightForWidth(self.lineEdit_19.sizePolicy().hasHeightForWidth())
-        self.lineEdit_19.setSizePolicy(sizePolicy1)
+        sizePolicy3.setHeightForWidth(self.lineEdit_19.sizePolicy().hasHeightForWidth())
+        self.lineEdit_19.setSizePolicy(sizePolicy3)
 
         self.verticalLayout_33.addWidget(self.lineEdit_19)
 
@@ -644,8 +650,8 @@ class Ui_Form(object):
 
         self.lineEdit_20 = QLineEdit(self.passport)
         self.lineEdit_20.setObjectName(u"lineEdit_20")
-        sizePolicy1.setHeightForWidth(self.lineEdit_20.sizePolicy().hasHeightForWidth())
-        self.lineEdit_20.setSizePolicy(sizePolicy1)
+        sizePolicy3.setHeightForWidth(self.lineEdit_20.sizePolicy().hasHeightForWidth())
+        self.lineEdit_20.setSizePolicy(sizePolicy3)
 
         self.verticalLayout_35.addWidget(self.lineEdit_20)
 
@@ -661,8 +667,8 @@ class Ui_Form(object):
 
         self.lineEdit_21 = QLineEdit(self.passport)
         self.lineEdit_21.setObjectName(u"lineEdit_21")
-        sizePolicy1.setHeightForWidth(self.lineEdit_21.sizePolicy().hasHeightForWidth())
-        self.lineEdit_21.setSizePolicy(sizePolicy1)
+        sizePolicy3.setHeightForWidth(self.lineEdit_21.sizePolicy().hasHeightForWidth())
+        self.lineEdit_21.setSizePolicy(sizePolicy3)
 
         self.verticalLayout_37.addWidget(self.lineEdit_21)
 
@@ -681,8 +687,8 @@ class Ui_Form(object):
 
         self.dateEdit_4 = QDateEdit(self.passport)
         self.dateEdit_4.setObjectName(u"dateEdit_4")
-        sizePolicy2.setHeightForWidth(self.dateEdit_4.sizePolicy().hasHeightForWidth())
-        self.dateEdit_4.setSizePolicy(sizePolicy2)
+        sizePolicy4.setHeightForWidth(self.dateEdit_4.sizePolicy().hasHeightForWidth())
+        self.dateEdit_4.setSizePolicy(sizePolicy4)
 
         self.horizontalLayout_18.addWidget(self.dateEdit_4)
 
@@ -924,9 +930,9 @@ class Ui_Form(object):
         self.label_10.setText(QCoreApplication.translate("Form", u"\u0422\u0430\u0431\u0435\u043b\u044c\u043d\u044b\u0439 \u2116", None))
         self.label_11.setText(QCoreApplication.translate("Form", u"\u0420\u0435\u0433. \u2116 \u0432 \u041f\u0424\u0424", None))
         self.label_12.setText(QCoreApplication.translate("Form", u"\u0422\u0435\u043b\u0435\u0444\u043e\u043d\u044b", None))
-        self.label_13.setText(QCoreApplication.translate("Form", u"\u0420\u0430\u0431\u043e\u0447\u0438\u0439", None))
-        self.label_14.setText(QCoreApplication.translate("Form", u"\u0421\u043e\u0442\u043e\u0432\u044b\u0439 1", None))
         self.label_15.setText(QCoreApplication.translate("Form", u"\u0414\u043e\u043c\u0430\u0448\u043d\u0438\u0439", None))
+        self.label_14.setText(QCoreApplication.translate("Form", u"\u0421\u043e\u0442\u043e\u0432\u044b\u0439 1", None))
+        self.label_13.setText(QCoreApplication.translate("Form", u"\u0420\u0430\u0431\u043e\u0447\u0438\u0439", None))
         self.label_16.setText(QCoreApplication.translate("Form", u"\u0421\u043e\u0442\u043e\u0432\u044b\u0439 2", None))
         self.label_17.setText(QCoreApplication.translate("Form", u"\u0424\u043e\u0442\u043e\u0433\u0440\u0430\u0444\u0438\u044f", None))
         self.changePhoto.setText(QCoreApplication.translate("Form", u"...", None))
