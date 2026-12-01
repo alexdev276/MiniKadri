@@ -317,7 +317,8 @@ def open_employee_card(obj, isnew: bool, employee_id=None):
                     "INSERT INTO employee_languages (employee_id, language_id) VALUES (?, ?)",
                     (employee_id, language_id),
                 )
-            conn.commit()
+            if conn.is_active():
+                conn.commit()
 
         dialog.accept()
 
