@@ -79,22 +79,30 @@ def open_workers(obj):
     def show_all_workers():
         nonlocal department_index
         department_index = None
+        show_dismissed = ui_workers.is_dismissed.isChecked()
         with get_connection() as conn:
             with conn.cursor() as cursor:
                 cursor.execute("""
                         select e.id, e.last_name, e.first_name, e.middle_name, p.name
                         from employees e
                         join positions p on p.id = e.position_id
+                        where (? = 1 OR e.status = 'active')
                         order by e.last_name, e.first_name
-                        """)
+                        """, (int(show_dismissed),))
                 workers = cursor.fetchall()
         table_model.setRowCount(0)
         fill_workers_table(workers)
 
+    def refresh_workers():
+        if department_index is None:
+            show_all_workers()
+        else:
+            show_department_workers(department_index)
+
     show_all_workers()
 
     tree.clicked.connect(show_department_workers)
-    ui_workers.is_dismissed.toggled.connect(lambda: show_department_workers(tree.currentIndex()))
+    ui_workers.is_dismissed.toggled.connect(refresh_workers)
     ui_workers.close.clicked.connect(sub_window.close)
     ui_workers.showAll.clicked.connect(show_all_workers)
     ui_workers.groups.clicked.connect(lambda: open_directory_groups(workers_widget))
@@ -106,10 +114,7 @@ def open_workers(obj):
         if employee_id is None:
             return
         if open_employee_card(workers_widget, False, employee_id) == QDialog.DialogCode.Accepted:
-            if department_index is None:
-                show_all_workers()
-            else:
-                show_department_workers(department_index)
+            refresh_workers()
 
     table.clicked.connect(open_selected_employee)
 
