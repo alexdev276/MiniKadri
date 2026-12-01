@@ -1,7 +1,8 @@
-from firebird.driver import DatabaseError
+from pathlib import Path
+
 from PySide6.QtCore import QDate, Qt
 from PySide6.QtGui import QPixmap, QStandardItem, QStandardItemModel
-from PySide6.QtWidgets import QDialog, QGraphicsScene, QMessageBox
+from PySide6.QtWidgets import QDialog, QFileDialog, QGraphicsScene, QMessageBox
 
 from database import get_connection
 from ui_employee import Ui_Form as Ui_Employee
@@ -40,6 +41,9 @@ def open_employee_card(obj, isnew: bool, employee_id=None):
     education_model.setHorizontalHeaderLabels(["Учебное заведение", "Специальность", "Год окончания"])
     ui.educationTable.setModel(education_model)
     original_education = {}
+    photo = None
+    scene = QGraphicsScene(ui.graphicsView)
+    ui.graphicsView.setScene(scene)
 
     if not isnew:
         with get_connection() as conn, conn.cursor() as cursor:
@@ -60,7 +64,7 @@ def open_employee_card(obj, isnew: bool, employee_id=None):
 
             (
                 surname, name, patronymic, birth_date, position_id, group_id,
-                inn, date_start, work_phone, home_phone, mobile_phone,
+                inn, original_start_date, work_phone, home_phone, mobile_phone,
                 note, photo, status,
             ) = employee
 
@@ -75,10 +79,14 @@ def open_employee_card(obj, isnew: bool, employee_id=None):
                 note = note.read()
             if hasattr(photo, "read"):
                 photo = photo.read()
+            original_employee = (
+                surname, name, patronymic, birth_date, position_id, inn, original_start_date,
+                work_phone, home_phone, mobile_phone, note, photo, status,
+            )
             ui.plainTextEdit.setPlainText(note or "")
             ui.dateEdit_3.setDate(QDate(birth_date))
-            if date_start is not None:
-                ui.dateEdit.setDate(QDate(date_start))
+            if original_start_date is not None:
+                ui.dateEdit.setDate(QDate(original_start_date))
 
             ui.group.setCurrentIndex(ui.group.findData(group_id))
             load_positions()
@@ -89,12 +97,10 @@ def open_employee_card(obj, isnew: bool, employee_id=None):
             if photo:
                 pixmap = QPixmap()
                 if pixmap.loadFromData(photo):
-                    scene = QGraphicsScene(ui.graphicsView)
                     scene.addPixmap(pixmap)
-                    ui.graphicsView.setScene(scene)
 
             cursor.execute("""
-                SELECT FIRST 1 series, number, issued_by, issue_date
+                SELECT FIRST 1 id, series, number, issued_by, issue_date
                 FROM employee_passports
                 WHERE employee_id = ?
                 ORDER BY issue_date DESC, id DESC
@@ -102,7 +108,7 @@ def open_employee_card(obj, isnew: bool, employee_id=None):
             passport = cursor.fetchone()
 
             if passport is not None:
-                series, number, issued_by, issue_date = passport
+                _, series, number, issued_by, issue_date = passport
                 ui.lineEdit.setText(series)
                 ui.lineEdit_2.setText(number)
                 ui.lineEdit_7.setText(issued_by)
@@ -140,6 +146,33 @@ def open_employee_card(obj, isnew: bool, employee_id=None):
 
     else:
         load_positions()
+
+    initial_start_date = ui.dateEdit.date()
+    ui.statuses.currentIndexChanged.connect(
+        lambda: ui.isDissmissed.setChecked(ui.statuses.currentData() == "dismissed")
+    )
+    ui.isDissmissed.toggled.connect(
+        lambda checked: ui.statuses.setCurrentIndex(ui.statuses.findData("dismissed" if checked else "active"))
+    )
+
+    def change_photo():
+        nonlocal photo
+        filename, _ = QFileDialog.getOpenFileName(dialog, "Фотография", "", "Изображения (*.png *.jpg *.jpeg *.bmp)")
+        if not filename:
+            return
+        data = Path(filename).read_bytes()
+        pixmap = QPixmap()
+        if not pixmap.loadFromData(data):
+            QMessageBox.warning(dialog, "Фотография", "Не удалось открыть изображение.")
+            return
+        photo = data
+        scene.clear()
+        scene.addPixmap(pixmap)
+
+    def delete_photo():
+        nonlocal photo
+        photo = None
+        scene.clear()
 
     language_model = QStandardItemModel(ui.tableView_2)
     language_model.setHorizontalHeaderLabels(["Знает", "Язык"])
@@ -179,16 +212,40 @@ def open_employee_card(obj, isnew: bool, employee_id=None):
         if index.isValid():
             education_model.removeRow(index.row())
 
-    def save_education_and_languages():
+    def save_card():
+        surname = ui.surname.text().strip()
+        name = ui.name.text().strip()
+        position_id = ui.group_2.currentData()
+        status = ui.statuses.currentData()
+        if not surname or not name or position_id is None or status is None:
+            QMessageBox.warning(dialog, "Карточка работника", "Укажи фамилию, имя, должность и статус.")
+            return
+        date_start = original_start_date
+        if ui.dateEdit.date() != initial_start_date:
+            date_start = ui.dateEdit.date().toPython()
+        employee_values = (
+            surname, name, ui.lastName.text().strip() or None,
+            ui.dateEdit_3.date().toPython(), position_id, ui.INN.text().strip() or None, date_start,
+            ui.workPhone.text().strip() or None, ui.home.text().strip() or None,
+            ui.first.text().strip() or None, ui.plainTextEdit.toPlainText() or None, photo, status,
+        )
+        passport_values = (
+            ui.lineEdit.text().strip(), ui.lineEdit_2.text().strip(),
+            ui.lineEdit_7.text().strip(), ui.dateEdit_2.date().toPython(),
+        )
+        military_values = (
+            ui.lineEdit_22.text().strip() or None, ui.lineEdit_23.text().strip() or None,
+            ui.lineEdit_26.text().strip() or None, ui.lineEdit_27.text().strip() or None,
+        )
         new_education = []
         updated_education = {}
         for row in range(education_model.rowCount()):
-            institution, speciality, year_text = (
-                education_model.item(row, column).text().strip() for column in range(3)
-            )
-            if not (0 < len(institution) <= 100 and 0 < len(speciality) <= 255
-                    and year_text.isascii() and year_text.isdecimal()
-                    and len(year_text) <= 4 and int(year_text) > 0):
+            institution_item = education_model.item(row, 0)
+            institution = institution_item.text().strip()
+            speciality = education_model.item(row, 1).text().strip()
+            year_text = education_model.item(row, 2).text().strip()
+            year = int(year_text) if year_text.isdecimal() and len(year_text) <= 4 else 0
+            if not (0 < len(institution) <= 100 and 0 < len(speciality) <= 255 and year > 0):
                 QMessageBox.warning(
                     dialog, "Образование",
                     f"Строка {row + 1}. Укажи учебное заведение (до 100 символов), "
@@ -196,8 +253,8 @@ def open_employee_card(obj, isnew: bool, employee_id=None):
                 )
                 return
 
-            values = (institution, speciality, int(year_text))
-            education_id = education_model.item(row, 0).data(Qt.ItemDataRole.UserRole)
+            values = (institution, speciality, year)
+            education_id = institution_item.data(Qt.ItemDataRole.UserRole)
             if education_id is None:
                 new_education.append(values)
             else:
@@ -209,48 +266,80 @@ def open_employee_card(obj, isnew: bool, employee_id=None):
             if item.checkState() == Qt.CheckState.Checked
         }
 
-        try:
-            with get_connection() as conn, conn.cursor() as cursor:
-                for education_id in original_education.keys() - updated_education.keys():
-                    cursor.execute(
-                        "DELETE FROM education WHERE id = ? AND employee_id = ?",
-                        (education_id, employee_id),
-                    )
-                for education_id, values in updated_education.items():
-                    if values != original_education[education_id]:
-                        cursor.execute("""
-                            UPDATE education
-                            SET institution = ?, speciality = ?, year_end = ?
-                            WHERE id = ? AND employee_id = ?
-                        """, (*values, education_id, employee_id))
-                for values in new_education:
+        with get_connection() as conn, conn.cursor() as cursor:
+            if employee_values != original_employee:
+                cursor.execute("""
+                    UPDATE employees SET last_name = ?, first_name = ?, middle_name = ?,
+                        birth_date = ?, position_id = ?, inn = ?, date_start = ?,
+                        work_phone = ?, home_phone = ?, self_phone = ?, note = ?, photo = ?, status = ?
+                    WHERE id = ?
+                """, (*employee_values, employee_id))
+            if passport is not None and passport_values != passport[1:]:
+                cursor.execute("""
+                    UPDATE employee_passports
+                    SET series = ?, number = ?, issued_by = ?, issue_date = ?
+                    WHERE id = ? AND employee_id = ?
+                """, (*passport_values, passport[0], employee_id))
+            if military is not None and military_values != military:
+                cursor.execute("""
+                    UPDATE military SET category = ?, rank = ?, vus = ?, office = ?
+                    WHERE employee_id = ?
+                """, (*military_values, employee_id))
+            elif military is None and any(military_values):
+                cursor.execute("""
+                    INSERT INTO military (employee_id, category, rank, vus, office)
+                    VALUES (?, ?, ?, ?, ?)
+                """, (employee_id, *military_values))
+            for education_id in original_education.keys() - updated_education.keys():
+                cursor.execute(
+                    "DELETE FROM education WHERE id = ? AND employee_id = ?",
+                    (education_id, employee_id),
+                )
+            for education_id, values in updated_education.items():
+                if values != original_education[education_id]:
                     cursor.execute("""
-                        INSERT INTO education (employee_id, institution, speciality, year_end)
-                        VALUES (?, ?, ?, ?)
-                    """, (employee_id, *values))
-                for language_id in original_languages - selected_languages:
-                    cursor.execute(
-                        "DELETE FROM employee_languages WHERE employee_id = ? AND language_id = ?",
-                        (employee_id, language_id),
-                    )
-                for language_id in selected_languages - original_languages:
-                    cursor.execute(
-                        "INSERT INTO employee_languages (employee_id, language_id) VALUES (?, ?)",
-                        (employee_id, language_id),
-                    )
-                conn.commit()
-        except DatabaseError as error:
-            QMessageBox.warning(dialog, "Ошибка сохранения", str(error))
-            return
+                        UPDATE education
+                        SET institution = ?, speciality = ?, year_end = ?
+                        WHERE id = ? AND employee_id = ?
+                    """, (*values, education_id, employee_id))
+            for values in new_education:
+                cursor.execute("""
+                    INSERT INTO education (employee_id, institution, speciality, year_end)
+                    VALUES (?, ?, ?, ?)
+                """, (employee_id, *values))
+            for language_id in original_languages - selected_languages:
+                cursor.execute(
+                    "DELETE FROM employee_languages WHERE employee_id = ? AND language_id = ?",
+                    (employee_id, language_id),
+                )
+            for language_id in selected_languages - original_languages:
+                cursor.execute(
+                    "INSERT INTO employee_languages (employee_id, language_id) VALUES (?, ?)",
+                    (employee_id, language_id),
+                )
+            conn.commit()
 
         dialog.accept()
 
     ui.pushButton_3.setEnabled(not isnew)
     ui.pushButton.setEnabled(not isnew)
     if not isnew:
+        ui.changePhoto.clicked.connect(change_photo)
+        ui.deletePhoto.clicked.connect(delete_photo)
         ui.pushButton_3.clicked.connect(add_education)
         ui.pushButton.clicked.connect(remove_education)
-        ui.okBtn.clicked.connect(save_education_and_languages)
+        ui.okBtn.clicked.connect(save_card)
+        if passport is None:
+            for widget in (ui.lineEdit, ui.lineEdit_2, ui.lineEdit_7, ui.dateEdit_2):
+                widget.setReadOnly(True)
+
+    for widget in (
+        ui.lineEdit_4, ui.lineEdit_5, ui.lineEdit_3, ui.lineEdit_6, ui.lineEdit_8,
+        ui.lineEdit_9, ui.lineEdit_10, ui.lineEdit_11, ui.lineEdit_12, ui.lineEdit_13,
+        ui.lineEdit_18, ui.lineEdit_19, ui.lineEdit_20, ui.lineEdit_21, ui.dateEdit_4,
+        ui.lineEdit_24, ui.lineEdit_25, ui.lineEdit_28, ui.lineEdit_29, ui.lineEdit_30,
+    ):
+        widget.setReadOnly(True)
 
     ui.group.currentIndexChanged.connect(load_positions)
     for button in (ui.editGroups, ui.openDirGroups):

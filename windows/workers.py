@@ -1,6 +1,6 @@
 from PySide6.QtGui import QStandardItem, QStandardItemModel
 from ui_workers import Ui_WorkersWindow
-from PySide6.QtWidgets import QMdiSubWindow, QWidget
+from PySide6.QtWidgets import QDialog, QMdiSubWindow, QWidget
 from PySide6.QtCore import Qt
 from database import get_connection
 from windows.dialogs.addgroups import open_directory_groups
@@ -52,7 +52,13 @@ def open_workers(obj):
             items[0].setData(employee_id, Qt.ItemDataRole.UserRole)
             table_model.appendRow(items)
 
+    department_index = None
+
     def show_department_workers(index):
+        nonlocal department_index
+        if not index.isValid():
+            return
+        department_index = index
         group_id = index.data(Qt.ItemDataRole.UserRole)
         show_dismissed = ui_workers.is_dismissed.isChecked()
 
@@ -71,6 +77,8 @@ def open_workers(obj):
         fill_workers_table(workers)
 
     def show_all_workers():
+        nonlocal department_index
+        department_index = None
         with get_connection() as conn:
             with conn.cursor() as cursor:
                 cursor.execute("""
@@ -95,8 +103,13 @@ def open_workers(obj):
     def open_selected_employee(index):
         first_cell = index.sibling(index.row(), 0)
         employee_id = first_cell.data(Qt.ItemDataRole.UserRole)
-        if employee_id is not None:
-            open_employee_card(workers_widget, False, employee_id)
+        if employee_id is None:
+            return
+        if open_employee_card(workers_widget, False, employee_id) == QDialog.DialogCode.Accepted:
+            if department_index is None:
+                show_all_workers()
+            else:
+                show_department_workers(department_index)
 
     table.clicked.connect(open_selected_employee)
 
