@@ -1,0 +1,5 @@
+[project]
+name = "PySide Project"
+
+[tool.pyside6-project]
+files = ["calendar.ui", "directorygroups.ui", "employee.ui", "main.py", "mainwindow.ui", "new_or_change_order.ui", "orders.ui", "settings.ui", "sprav.ui", "sprav_edit.ui", "timesheet_entry.ui", "workers.ui"]
